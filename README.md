@@ -21,10 +21,10 @@ It asks for each value and suggests a default where it can: the package name and
 The script:
 
 - sets `name`, `version`, `description`, `keywords`, `author`, `repository.url`, `bugs.url` and `homepage` in `package.json`. It refuses the template's own name, `npm-ts-template`, which is already taken on npm
-- sets `engines.node` to the oldest Node.js version your package supports, tests that version and every even (LTS) version after it in `.github/workflows/test_build.yml`, and installs the matching `@types/node` major version
+- sets `engines.node` to the oldest Node.js version your package supports, tests that version and every even (LTS) version after it in `.github/workflows/test_build.yml`, and installs the matching `@types/node` major version. The version can be from 22, the oldest one the development tools run on, to the version in `.nvmrc`
 - sets the year and the copyright holder in `LICENSE`
 - updates `package-lock.json` for the new name and version
-- optionally deletes itself when done
+- optionally deletes itself and its tests (`tests/setup.test.ts`) when done
 
 To run it without questions, pass the values as options together with `--yes`. Options you leave out use the defaults:
 
@@ -32,21 +32,21 @@ To run it without questions, pass the values as options together with `--yes`. O
 npm run setup -- --yes --name my-package --author "Your Name" --repository https://github.com/owner/my-package
 ```
 
-| Option               | Value                                                              |
-| -------------------- | ------------------------------------------------------------------ |
-| `--name`             | Package name, for example `my-package` or `@my-scope/my-package`   |
-| `--version`          | Package version, for example `0.1.0`                               |
-| `--description`      | Package description                                                |
-| `--keywords`         | Comma-separated keywords                                           |
-| `--author`           | Package author                                                     |
-| `--repository`       | GitHub repository URL, for example `https://github.com/owner/repo` |
-| `--node`             | Oldest supported Node.js major version, for example `22`           |
-| `--copyright-holder` | Copyright holder in `LICENSE` (defaults to the author)             |
-| `--copyright-year`   | Copyright year in `LICENSE` (defaults to the current year)         |
-| `--remove-script`    | Delete the setup script when done                                  |
-| `--skip-install`     | Don't run npm to update `package-lock.json` and `@types/node`      |
-| `--yes`, `-y`        | Don't ask: use the given options and the defaults                  |
-| `--help`, `-h`       | List the options                                                   |
+| Option               | Value                                                                        |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `--name`             | Package name, for example `my-package` or `@my-scope/my-package`             |
+| `--version`          | Package version, for example `0.1.0`                                         |
+| `--description`      | Package description                                                          |
+| `--keywords`         | Comma-separated keywords                                                     |
+| `--author`           | Package author                                                               |
+| `--repository`       | GitHub repository URL, for example `https://github.com/owner/repo`           |
+| `--node`             | Oldest supported Node.js major version, from `22` to the version in `.nvmrc` |
+| `--copyright-holder` | Copyright holder in `LICENSE` (defaults to the author)                       |
+| `--copyright-year`   | Copyright year in `LICENSE` (defaults to the current year)                   |
+| `--remove-script`    | Delete the setup script and its tests when done                              |
+| `--skip-install`     | Don't run npm to update `package-lock.json` and `@types/node`                |
+| `--yes`, `-y`        | Don't ask: use the given options and the defaults                            |
+| `--help`, `-h`       | List the options                                                             |
 
 What's left to do by hand:
 

@@ -16,7 +16,7 @@ import {
     rmSync,
     writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
@@ -36,7 +36,10 @@ const paths = {
     nvmrc: join(root, ".nvmrc"),
     testWorkflow: join(root, ".github", "workflows", "test_build.yml"),
     script: fileURLToPath(import.meta.url),
+    scriptTests: join(root, "tests", "setup.test.ts"),
 };
+// The Node.js version used for development and CI: the newest version a package can require
+const recommendedNode = Number(readFileSync(paths.nvmrc, "utf8").trim());
 
 const options = {
     name: {
@@ -53,13 +56,13 @@ const options = {
     },
     node: {
         type: "string",
-        help: "Oldest supported Node.js major version, for example 22",
+        help: "Oldest supported Node.js major version, from 22 to the version in .nvmrc",
     },
     "copyright-holder": { type: "string", help: "Copyright holder in LICENSE" },
     "copyright-year": { type: "string", help: "Copyright year in LICENSE" },
     "remove-script": {
         type: "boolean",
-        help: "Delete this setup script when done",
+        help: "Delete this setup script and its tests when done",
     },
     "skip-install": {
         type: "boolean",
@@ -105,6 +108,34 @@ const tryRun = (command, commandArgs) => {
     }
 };
 
+/**
+ * Returns the path of npm's own CLI script (npm-cli.js), or undefined. Running it with Node.js needs
+ * no shell, which Windows would otherwise need to start npm.cmd. npm_execpath is only used when it
+ * points to npm: yarn and pnpm set it to their own CLI, which doesn't take npm's arguments.
+ */
+const findNpmCli = () => {
+    const nodeFolder = dirname(process.execPath);
+    const candidates = [
+        process.env.npm_execpath,
+        join(nodeFolder, "node_modules", "npm", "bin", "npm-cli.js"), // Windows installs
+        join(
+            nodeFolder,
+            "..",
+            "lib",
+            "node_modules",
+            "npm",
+            "bin",
+            "npm-cli.js",
+        ), // Linux and macOS installs
+    ];
+    return candidates.find(
+        (candidate) =>
+            candidate &&
+            basename(candidate) === "npm-cli.js" &&
+            existsSync(candidate),
+    );
+};
+
 /** Returns "owner/repo" from a GitHub URL in any common form, or undefined. */
 const parseGitHubRepository = (url) => {
     const match = /github\.com[/:]([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(
@@ -137,9 +168,11 @@ const validators = {
             ? undefined
             : "Use a GitHub URL, for example https://github.com/owner/repo.",
     node: (value) =>
-        /^\d+$/.test(value) && Number(value) >= 18
+        /^\d+$/.test(value) &&
+        Number(value) >= OLDEST_TOOLS_NODE &&
+        Number(value) <= recommendedNode
             ? undefined
-            : "Use a Node.js major version number, 18 or later.",
+            : `Use a Node.js major version from ${OLDEST_TOOLS_NODE} (the oldest one the development tools run on) to ${recommendedNode} (the version in .nvmrc).`,
     "copyright-year": (value) =>
         /^\d{4}(?:-\d{4})?$/.test(value)
             ? undefined
@@ -297,10 +330,6 @@ for (const [key, label] of prompts) {
 
 const repository = parseGitHubRepository(answers.repository);
 const minNode = Number(answers.node);
-const recommendedNode = Math.max(
-    Number(readFileSync(paths.nvmrc, "utf8").trim()),
-    minNode,
-);
 // Test on the oldest supported version and on every even (LTS) major version after it
 const testedNodeVersions = [minNode];
 for (let major = minNode + 1; major <= recommendedNode; major++) {
@@ -335,7 +364,9 @@ if (interactive) {
     }
     if (args["remove-script"] === undefined) {
         const answer = (
-            await ask("Delete this setup script when done? (y/N) ")
+            await ask(
+                "Delete this setup script and its tests when done? (y/N) ",
+            )
         ).toLowerCase();
         removeScript = answer === "y" || answer === "yes";
     }
@@ -380,9 +411,6 @@ const newWorkflow = workflow.replace(
 // Validate everything first, then write the files
 writeFileSync(paths.license, newLicense);
 writeFileSync(paths.testWorkflow, newWorkflow);
-if (recommendedNode !== Number(readFileSync(paths.nvmrc, "utf8").trim())) {
-    writeFileSync(paths.nvmrc, `${recommendedNode}\n`);
-}
 
 if (removeScript && packageJson.scripts?.setup) {
     delete packageJson.scripts.setup;
@@ -405,23 +433,16 @@ if (!args["skip-install"]) {
               ];
     console.log(`Running npm ${npmArgs.join(" ")}`);
     try {
-        // "npm run" gives the path of npm's own CLI script: running it with Node.js needs no shell,
-        // which Windows would otherwise need to start npm.cmd.
-        const npmCli = process.env.npm_execpath;
-        if (npmCli?.endsWith(".js")) {
+        const npmCli = findNpmCli();
+        if (npmCli) {
             execFileSync(process.execPath, [npmCli, ...npmArgs], {
                 cwd: root,
                 stdio: "inherit",
             });
+        } else if (process.platform !== "win32") {
+            execFileSync("npm", npmArgs, { cwd: root, stdio: "inherit" });
         } else {
-            execFileSync(
-                process.platform === "win32" ? "npm.cmd" : "npm",
-                npmArgs,
-                {
-                    cwd: root,
-                    stdio: "inherit",
-                },
-            );
+            throw new Error("npm's CLI script was not found");
         }
     } catch {
         console.error(
@@ -437,7 +458,8 @@ if (removeScript && existsSync(paths.script)) {
     if (readdirSync(scriptsFolder).length === 0) {
         rmSync(scriptsFolder, { recursive: true });
     }
-    console.log("Deleted the setup script.");
+    rmSync(paths.scriptTests, { force: true });
+    console.log("Deleted the setup script and its tests.");
 }
 
 console.log(`
