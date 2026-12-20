@@ -27,6 +27,7 @@
         "node": ">=22"
     },
     "scripts": {
+        "setup": "node scripts/setup.mjs",
         "build": "tsdown",
         "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
         "test": "jest",
