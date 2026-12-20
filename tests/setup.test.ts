@@ -78,8 +78,7 @@ describe("setup script", () => {
         Object.assign(packageJson, {
             name: "npm-ts-template",
             version: "0.0.1",
-            description:
-                "A package template for NPM packages written in TypeScript",
+            description: "An npm package template for TypeScript",
             keywords: ["npm", "package", "template"],
             author: "Your company or name here",
             repository: {

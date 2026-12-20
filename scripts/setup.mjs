@@ -23,8 +23,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
 const TEMPLATE_NAME = "npm-ts-template";
-const TEMPLATE_DESCRIPTION =
-    "A package template for NPM packages written in TypeScript";
+const TEMPLATE_DESCRIPTION = "An npm package template for TypeScript";
 const TEMPLATE_KEYWORDS = ["npm", "package", "template"];
 const TEMPLATE_REPOSITORY = "VPKSoftOrg/npm-ts-template";
 const OLDEST_TOOLS_NODE = 22;
