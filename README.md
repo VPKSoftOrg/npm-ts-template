@@ -10,17 +10,50 @@ Jest does not type-check the tests, so run `npm run typecheck` to check types. T
 
 # Getting started
 
-- Change the `name` value from the `package.json` to match your package _name_. The template's own name, `npm-ts-template`, is already taken on npm, and the publish workflow refuses to publish under it
-- Change the `version` value from the `package.json` to match your package _version_
-- Change the `description` value from the `package.json` to match your package _description_
-- Change the `keywords` value from the `package.json` to match your package _keywords_
-- Change the `author` value from the `package.json` to match your package _author_
-- Change the `repository.url` value from the `package.json` to match your package _repository_
-- Change the `bugs.url` value from the `package.json` to match your package _bug reporting URL_
-- Change the `homepage` value from the `package.json` to match your package _homepage_
-- Change the `engines.node` value from the `package.json` if your package needs a newer Node.js version. Keep the Node.js versions in `.github/workflows/test_build.yml` and the major version of `@types/node` in step with it
-- Change the year and the copyright holder in the `LICENSE` file
-- List any third-party code you copy into your package, and your changes to it, in `src/README.md`. It is a place for credits in the repository; it is not published with the package
+After creating your repository from this template, run the setup script in the repository folder. It works before `npm install`, because it uses only Node.js itself:
+
+```sh
+npm run setup
+```
+
+It asks for each value and suggests a default where it can: the package name and the repository URL come from your git remote, and the author from your git user name. Press Enter to accept a default. Before changing anything, it shows a summary and asks for confirmation.
+
+The script:
+
+- sets `name`, `version`, `description`, `keywords`, `author`, `repository.url`, `bugs.url` and `homepage` in `package.json`. It refuses the template's own name, `npm-ts-template`, which is already taken on npm
+- sets `engines.node` to the oldest Node.js version your package supports, tests that version and every even (LTS) version after it in `.github/workflows/test_build.yml`, and installs the matching `@types/node` major version
+- sets the year and the copyright holder in `LICENSE`
+- updates `package-lock.json` for the new name and version
+- optionally deletes itself when done
+
+To run it without questions, pass the values as options together with `--yes`. Options you leave out use the defaults:
+
+```sh
+npm run setup -- --yes --name my-package --author "Your Name" --repository https://github.com/owner/my-package
+```
+
+| Option               | Value                                                              |
+| -------------------- | ------------------------------------------------------------------ |
+| `--name`             | Package name, for example `my-package` or `@my-scope/my-package`   |
+| `--version`          | Package version, for example `0.1.0`                               |
+| `--description`      | Package description                                                |
+| `--keywords`         | Comma-separated keywords                                           |
+| `--author`           | Package author                                                     |
+| `--repository`       | GitHub repository URL, for example `https://github.com/owner/repo` |
+| `--node`             | Oldest supported Node.js major version, for example `22`           |
+| `--copyright-holder` | Copyright holder in `LICENSE` (defaults to the author)             |
+| `--copyright-year`   | Copyright year in `LICENSE` (defaults to the current year)         |
+| `--remove-script`    | Delete the setup script when done                                  |
+| `--skip-install`     | Don't run npm to update `package-lock.json` and `@types/node`      |
+| `--yes`, `-y`        | Don't ask: use the given options and the defaults                  |
+| `--help`, `-h`       | List the options                                                   |
+
+What's left to do by hand:
+
+- Write your own `README.md`.
+- Replace the example code in `src/` and `tests/`.
+- List any third-party code you copy into your package, and your changes to it, in `src/README.md`. It is a place for credits in the repository; it is not published with the package.
+- To publish from GitHub Actions, follow [Publish](#publish).
 
 # Build, lint and publish
 
