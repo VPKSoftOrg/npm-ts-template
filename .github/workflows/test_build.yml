@@ -2,6 +2,9 @@ name: Lint & Test package
 
 on:
   push:
+    branches:
+      - develop
+      - main
     paths-ignore:
       - "**.md"
   pull_request:
@@ -13,7 +16,8 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
+    name: Build, lint and type check
     runs-on: ubuntu-latest
 
     steps:
@@ -35,8 +39,34 @@ jobs:
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm test
+      - name: Type check
+        run: npm run typecheck
 
       - name: Check package exports
         run: npm run check-exports
+
+  test:
+    name: Test on Node.js ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every Node.js version the package supports (engines.node in package.json)
+        node-version: [22, 24, 26]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js and npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test

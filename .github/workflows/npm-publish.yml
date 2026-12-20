@@ -1,4 +1,4 @@
-# Lints, builds and tests the package, then publishes it to npm when a GitHub release is created.
+# Checks, builds and tests the package, then publishes it to npm when a GitHub release is published.
 # Publishing uses npm trusted publishing (OIDC): no npm token secret is needed. Configure it once on
 # npmjs.com under the package's Settings > Trusted publishing, pointing to this repository and workflow file.
 # See https://docs.npmjs.com/trusted-publishers
@@ -7,7 +7,7 @@ name: Publish package
 
 on:
   release:
-    types: [created]
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -26,10 +26,27 @@ jobs:
           node-version-file: ".nvmrc"
           cache: "npm"
 
+      - name: Check the package is ready to publish
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if [ "$name" = "npm-ts-template" ]; then
+            echo "::error file=package.json::Rename the package: 'npm-ts-template' is the template's placeholder name and is already taken on npm."
+            exit 1
+          fi
+          if [ -n "$RELEASE_TAG" ] && [ "${RELEASE_TAG#v}" != "$version" ]; then
+            echo "::error file=package.json::Release tag '$RELEASE_TAG' does not match the package.json version '$version'."
+            exit 1
+          fi
+
       - run: npm ci
       - run: npm run lint
+      - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: npm run check-exports
 
   publish-npm:
     needs: build
