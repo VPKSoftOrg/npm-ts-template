@@ -11,7 +11,7 @@
         "isolatedModules": true /* Each file must compile on its own, as esbuild (tsup) does. */,
         "resolveJsonModule": true,
         "forceConsistentCasingInFileNames": true,
-        /* TypeScript 6 includes no @types packages unless they are listed here. */
+        /* Since TypeScript 6, no @types packages are included unless they are listed here. */
         "types": ["jest"],
 
         /* Emit: tsup bundles the code and generates the declaration files */

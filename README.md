@@ -2,9 +2,11 @@
 
 A [NPM](https://en.wikipedia.org/wiki/Npm) package [TypeScript](https://en.wikipedia.org/wiki/TypeScript) template.
 
-The package is built with [tsup](https://tsup.egoist.dev) into both CommonJS and ES module output with type declarations, tested with [Jest](https://jestjs.io) and linted and formatted with [Biome](https://biomejs.dev).
+The package is written in [TypeScript 7](https://www.typescriptlang.org), built with [tsdown](https://tsdown.dev) into both CommonJS and ES module output with type declarations, tested with [Jest](https://jestjs.io) (using [@swc/jest](https://swc.rs/docs/usage/jest) to run TypeScript) and linted and formatted with [Biome](https://biomejs.dev).
 
-Requires Node.js 22.18 or later for development (the built package itself targets Node.js 20 or later).
+Development uses Node.js 26 (see `.nvmrc`; the CI workflows read the version from it). The built package itself targets Node.js 20 or later, set by `engines.node` in `package.json`.
+
+Jest does not type-check the tests, so run `npm run typecheck` to check types.
 
 # Getting started
 

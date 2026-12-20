@@ -40,7 +40,7 @@
     },
     "overrides": [
         {
-            "includes": ["*.config.ts", "*.config.js"],
+            "includes": ["*.config.ts", "*.config.mts", "*.config.js"],
             "linter": {
                 "rules": {
                     "style": {
