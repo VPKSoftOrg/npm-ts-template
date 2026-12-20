@@ -2,8 +2,9 @@
 # Publishing uses npm trusted publishing (OIDC): no npm token secret is needed. Configure it once on
 # npmjs.com under the package's Settings > Trusted publishing, pointing to this repository and workflow file.
 # See https://docs.npmjs.com/trusted-publishers
-# The publish job runs in the "npm" environment (Settings > Environments), which can require a reviewer's
-# approval before anything is published. Create the environment in your repository, or remove the line.
+# The publish job runs in the "npm" environment (Settings > Environments). GitHub creates it on the first
+# run if it doesn't exist, without any protection; add yourself as a required reviewer there to approve
+# every publish before it happens.
 
 name: Publish package
 
@@ -15,9 +16,15 @@ on:
 permissions:
   contents: read
 
+# Publish one release at a time, and never cancel a publish that has started
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -53,6 +60,7 @@ jobs:
   publish-npm:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: npm
     permissions:
       contents: read

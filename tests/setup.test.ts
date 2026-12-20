@@ -1,5 +1,7 @@
-// Tests for scripts/setup.mjs, which deletes this file too when it deletes itself. Each test runs the script with --yes --skip-install on a temporary
-// copy of the files it edits, so the repository itself is never changed and npm is never run.
+// Tests for scripts/setup.mjs, which deletes this file too when it deletes itself. Each test runs
+// the script with --yes --skip-install on a temporary copy of the files it edits, so the repository
+// itself is never changed and npm is never run. The copy is reset to the template's placeholder
+// values first, so the tests pass both in the template and in a project that was already set up.
 
 import { execFileSync, spawnSync } from "node:child_process";
 import {
@@ -70,6 +72,37 @@ describe("setup script", () => {
         }
         // A fixed .nvmrc keeps the expected Node.js versions stable when the template moves on
         writeFileSync(join(folder, ".nvmrc"), "26\n");
+
+        // The template's placeholder values, as the setup script finds them in a new repository
+        const packageJson = readPackageJson();
+        Object.assign(packageJson, {
+            name: "npm-ts-template",
+            version: "0.0.1",
+            description:
+                "A package template for NPM packages written in TypeScript",
+            keywords: ["npm", "package", "template"],
+            author: "Your company or name here",
+            repository: {
+                type: "git",
+                url: "git+https://github.com/user/repository.git",
+            },
+            bugs: { url: "https://github.com/user/repository/issues" },
+            homepage: "https://github.com/user/repository#readme",
+            engines: { ...packageJson.engines, node: ">=22" },
+        });
+        packageJson.devEngines.runtime.version = ">=22.18";
+        writeFileSync(
+            join(folder, "package.json"),
+            `${JSON.stringify(packageJson, null, 4)}\n`,
+        );
+        const workflow = join(folder, ".github", "workflows", "test_build.yml");
+        writeFileSync(
+            workflow,
+            readFileSync(workflow, "utf8").replace(
+                /node-version: \[[^\]]*\]/,
+                "node-version: [22, 24, 26]",
+            ),
+        );
     });
 
     afterEach(() => {
@@ -122,6 +155,17 @@ describe("setup script", () => {
         expect(runSetup([...requiredArgs, "--node", "22"]).status).toBe(0);
         expect(testedNodeVersions()).toBe("[22, 24, 26]");
         expect(readPackageJson().devEngines.runtime.version).toBe(">=22.18");
+    });
+
+    test("lowers the Node.js versions again when run a second time", () => {
+        expect(runSetup([...requiredArgs, "--node", "24"]).status).toBe(0);
+        expect(runSetup(["--node", "22"]).status).toBe(0);
+
+        const packageJson = readPackageJson();
+        expect(packageJson.name).toBe("my-package"); // Kept from the first run
+        expect(packageJson.engines.node).toBe(">=22");
+        expect(packageJson.devEngines.runtime.version).toBe(">=22.18");
+        expect(testedNodeVersions()).toBe("[22, 24, 26]");
     });
 
     test("takes the package name and repository from the git remote", () => {

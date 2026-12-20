@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels the run for the previous push. Runs on develop and main
+# always finish, so every merged commit gets a result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # The develop ruleset requires the checks by job name: "Build, lint and type check" and
 # "Test on Node.js <version>" for each matrix version. When you rename a job or change the
 # Node.js versions, update the required status checks in the ruleset too, or merges are blocked.
@@ -22,6 +28,7 @@ jobs:
   check:
     name: Build, lint and type check
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -51,6 +58,7 @@ jobs:
   test:
     name: Test on Node.js ${{ matrix.node-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     strategy:
       fail-fast: false
