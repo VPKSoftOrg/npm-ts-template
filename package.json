@@ -3,9 +3,9 @@
     "version": "0.0.1",
     "description": "A package template for NPM packages written in TypeScript",
     "type": "commonjs",
-    "main": "./dist/index.js",
+    "main": "./dist/index.cjs",
     "module": "./dist/index.mjs",
-    "types": "./dist/index.d.ts",
+    "types": "./dist/index.d.cts",
     "exports": {
         ".": {
             "import": {
@@ -13,8 +13,8 @@
                 "default": "./dist/index.mjs"
             },
             "require": {
-                "types": "./dist/index.d.ts",
-                "default": "./dist/index.js"
+                "types": "./dist/index.d.cts",
+                "default": "./dist/index.cjs"
             }
         },
         "./package.json": "./package.json"
@@ -27,7 +27,7 @@
         "node": ">=20"
     },
     "scripts": {
-        "build": "tsup",
+        "build": "tsdown",
         "typecheck": "tsc --noEmit",
         "test": "jest",
         "lint": "biome check",
@@ -53,11 +53,23 @@
     "devDependencies": {
         "@arethetypeswrong/cli": "^0.18.6",
         "@biomejs/biome": "2.6.11",
+        "@swc/core": "^1.16.31",
+        "@swc/jest": "^0.2.39",
         "@types/jest": "^30.0.0",
         "jest": "^30.5.2",
         "publint": "^0.3.25",
-        "ts-jest": "^29.4.15",
-        "tsup": "^9.0.0",
-        "typescript": "~6.0.3"
+        "tsdown": "^0.23.11",
+        "typescript": "^7.1.2"
+    },
+    "devEngines": {
+        "runtime": {
+            "name": "node",
+            "version": ">=26",
+            "onFail": "warn"
+        }
+    },
+    "overrides": {
+        "glob": "^15.0.9",
+        "minimatch": "^11.0.19"
     }
 }
