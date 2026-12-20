@@ -2,6 +2,8 @@
 # Publishing uses npm trusted publishing (OIDC): no npm token secret is needed. Configure it once on
 # npmjs.com under the package's Settings > Trusted publishing, pointing to this repository and workflow file.
 # See https://docs.npmjs.com/trusted-publishers
+# The publish job runs in the "npm" environment (Settings > Environments), which can require a reviewer's
+# approval before anything is published. Create the environment in your repository, or remove the line.
 
 name: Publish package
 
@@ -51,6 +53,7 @@ jobs:
   publish-npm:
     needs: build
     runs-on: ubuntu-latest
+    environment: npm
     permissions:
       contents: read
       id-token: write # Required for npm trusted publishing and provenance

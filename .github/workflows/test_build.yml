@@ -7,14 +7,17 @@ on:
       - main
     paths-ignore:
       - "**.md"
+  # No paths filter for pull requests: the develop ruleset requires this workflow's checks, and a
+  # workflow skipped by a paths filter never reports them, so the pull request could not be merged.
   pull_request:
-    paths-ignore:
-      - "**.md"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# The develop ruleset requires the checks by job name: "Build, lint and type check" and
+# "Test on Node.js <version>" for each matrix version. When you rename a job or change the
+# Node.js versions, update the required status checks in the ruleset too, or merges are blocked.
 jobs:
   check:
     name: Build, lint and type check
