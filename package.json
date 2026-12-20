@@ -1,7 +1,7 @@
 {
     "name": "npm-ts-template",
     "version": "0.0.1",
-    "description": "A package template for NPM packages written in TypeScript",
+    "description": "An npm package template for TypeScript",
     "type": "commonjs",
     "main": "./dist/index.cjs",
     "module": "./dist/index.mjs",
