@@ -27,7 +27,8 @@ const TEMPLATE_DESCRIPTION =
     "A package template for NPM packages written in TypeScript";
 const TEMPLATE_KEYWORDS = ["npm", "package", "template"];
 const TEMPLATE_REPOSITORY = "VPKSoftOrg/npm-ts-template";
-const OLDEST_TOOLS_NODE = 22; // The development tools need Node.js 22.18 or later
+const OLDEST_TOOLS_NODE = 22;
+const OLDEST_TOOLS_NODE_VERSION = "22.18"; // The development tools need Node.js 22.18 or later
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const paths = {
@@ -386,8 +387,13 @@ packageJson.repository = {
 packageJson.bugs = { url: `https://github.com/${repository}/issues` };
 packageJson.homepage = `https://github.com/${repository}#readme`;
 packageJson.engines = { ...packageJson.engines, node: `>=${minNode}` };
-if (minNode > OLDEST_TOOLS_NODE && packageJson.devEngines?.runtime) {
-    packageJson.devEngines.runtime.version = `>=${minNode}`;
+// Development needs the newer of the tools' minimum and the package's own minimum. Set it every
+// time, so running the script again with an older version lowers it too.
+if (packageJson.devEngines?.runtime) {
+    packageJson.devEngines.runtime.version =
+        minNode === OLDEST_TOOLS_NODE
+            ? `>=${OLDEST_TOOLS_NODE_VERSION}`
+            : `>=${minNode}`;
 }
 
 // LICENSE

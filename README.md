@@ -1,6 +1,6 @@
 # npm-ts-template
 
-A [NPM](https://en.wikipedia.org/wiki/Npm) package [TypeScript](https://en.wikipedia.org/wiki/TypeScript) template.
+An [npm](https://www.npmjs.com) package template for [TypeScript](https://www.typescriptlang.org).
 
 The package is written in [TypeScript 7](https://www.typescriptlang.org), built with [tsdown](https://tsdown.dev) into both CommonJS and ES module output with type declarations, tested with [Jest](https://jestjs.io) (using [@swc/jest](https://swc.rs/docs/usage/jest) to run TypeScript) and linted and formatted with [Biome](https://biomejs.dev).
 
@@ -77,6 +77,12 @@ What's left to do by hand:
 
 `npm run lint-fix`
 
+## Run every check
+
+`npm run verify`
+
+Lints, type checks, builds, tests and checks the package exports, like the CI workflow.
+
 ## Check the package exports
 
 `npm run check-exports`
@@ -88,11 +94,11 @@ Checks with [Are the types wrong?](https://arethetypeswrong.github.io) and [publ
 The recommended way is to publish from GitHub Actions with the included `.github/workflows/npm-publish.yml` workflow, which runs when a GitHub release is published:
 
 - Publish the first version manually (`npm publish`) so the package exists on [npmjs.com](https://www.npmjs.com).
-- In your GitHub repository, create an environment named `npm` (_Settings_ > _Environments_) and add yourself as a required reviewer, so every publish waits for your approval. If you don't want that, remove the `environment: npm` line from the workflow.
+- To approve every publish before it happens, add yourself as a required reviewer of the `npm` environment in your GitHub repository (_Settings_ > _Environments_). The publish job runs in that environment; GitHub creates it on the first run if it doesn't exist, without any protection.
 - On npmjs.com, open the package's _Settings_ and add a [trusted publisher](https://docs.npmjs.com/trusted-publishers) for GitHub Actions with your repository, the `npm-publish.yml` workflow file name and the `npm` environment.
 - Update the `version` in `package.json`, then publish a GitHub release tagged with the same version (`1.2.3` or `v1.2.3`). The workflow checks that the tag matches the version, then lints, type checks, builds, tests and publishes the package with [provenance](https://docs.npmjs.com/generating-provenance-statements). No npm token secret is needed.
 
-To publish manually, log in with `npm login` and run `npm publish`.
+To publish manually, log in with `npm login` and run `npm publish`. It lints, type checks, builds and tests the package first (the `prepublishOnly` script). Run `npm run check-exports` yourself too: it can't run inside `npm publish`, because a dry run (`npm publish --dry-run`) would stop it from packing the package.
 
 # Maintenance notes
 
